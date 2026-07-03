@@ -1,0 +1,9 @@
+python-docx
+langchain-text-splitters
+langchain-openai
+langchain-chroma
+langchain-core
+chromadb
+streamlit
+ragas
+datasets
