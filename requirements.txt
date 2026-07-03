@@ -7,3 +7,4 @@ chromadb
 streamlit
 ragas
 datasets
+python-dotenv

@@ -18,6 +18,9 @@ from __future__ import annotations
 import json
 import os
 
+from dotenv import load_dotenv
+load_dotenv()
+
 import streamlit as st
 
 REPORT_FILE = "evaluation_report.json"

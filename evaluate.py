@@ -30,6 +30,9 @@ import sys
 import time
 from pathlib import Path
 
+from dotenv import load_dotenv
+load_dotenv()
+
 import streamlit as st
 
 # ---------------------------------------------------------------------------
@@ -101,10 +104,12 @@ def generate_test_cases(store, chat_model: str) -> list[dict]:
     )
 
     print("[Step A] Generating test cases with LLM #1 (Test Generator)...")
+    base_url = os.environ.get("OPENAI_BASE_URL") or None
     llm = ChatOpenAI(
         model=chat_model,
-        base_url=os.environ.get("OPENAI_BASE_URL"),
+        base_url=base_url,
         temperature=0.3,
+        max_tokens=500,
     )
 
     response = llm.invoke(
@@ -329,10 +334,12 @@ def judge_results(results: list[dict], chat_model: str) -> list[dict]:
 
     print(f"\n[Step C] Judging {len(results)} test cases with LLM #3 (Judge)...")
 
+    base_url = os.environ.get("OPENAI_BASE_URL") or None
     llm = ChatOpenAI(
         model=chat_model,
-        base_url=os.environ.get("OPENAI_BASE_URL"),
+        base_url=base_url,
         temperature=0,
+        max_tokens=500,
     )
 
     judged = []
