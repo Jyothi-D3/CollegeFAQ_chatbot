@@ -42,7 +42,17 @@ st.set_page_config(
 # ---------------------------------------------------------------------------
 # Constants
 # ---------------------------------------------------------------------------
-CHAT_MODEL = "liquid/lfm-2.5-1.2b-instruct:free"  # free on OpenRouter, rarely rate-limited
+CHAT_MODEL = "mistral-small-latest"  # free tier on Mistral AI
+
+COLLEGE_IMAGE_PATH = os.path.join(os.path.dirname(__file__), "college.jpeg")
+
+IMAGE_KEYWORDS = [
+    "photo", "picture", "image", "campus", "building", "college look",
+    "show me", "what does", "how does", "view", "exterior", "infrastructure"
+]
+
+def should_show_image(query: str) -> bool:
+    return any(kw in query.lower() for kw in IMAGE_KEYWORDS)
 
 # ---------------------------------------------------------------------------
 # Cached store loader
@@ -66,6 +76,10 @@ section_options = ["All Sections"] + all_sections
 with st.sidebar:
     st.title("🎓 BVRIT FAQ Chatbot")
     st.caption("RAG-powered college information assistant")
+
+    # Show college image in sidebar
+    if os.path.exists(COLLEGE_IMAGE_PATH):
+        st.image(COLLEGE_IMAGE_PATH, caption="BVRIT Hyderabad", use_column_width=True)
 
     st.divider()
 
@@ -133,6 +147,9 @@ for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
         is_refused = msg.get("refused", False)
         st.markdown(msg["content"])
+        # show image if it was triggered for this message
+        if msg.get("show_image") and os.path.exists(COLLEGE_IMAGE_PATH):
+            st.image(COLLEGE_IMAGE_PATH, caption="BVRIT Hyderabad College Campus", use_column_width=True)
         if is_refused:
             st.markdown(
                 '<span style="background-color:#e74c3c; color:white; '
@@ -178,8 +195,14 @@ if prompt := st.chat_input("Ask a question about BVRIT Hyderabad..."):
                 sources.append(label)
 
         is_refused = "don't have that information" in answer.lower()
+        show_image = should_show_image(prompt)
 
         placeholder.markdown(answer)
+
+        # Show college image if query is about visuals
+        if show_image and os.path.exists(COLLEGE_IMAGE_PATH):
+            st.image(COLLEGE_IMAGE_PATH, caption="BVRIT Hyderabad College Campus", use_column_width=True)
+
         if is_refused:
             st.markdown(
                 '<span style="background-color:#e74c3c; color:white; '
@@ -202,4 +225,5 @@ if prompt := st.chat_input("Ask a question about BVRIT Hyderabad..."):
             "latency": latency,
             "chunk_count": len(docs),
             "refused": is_refused,
+            "show_image": show_image,
         })
